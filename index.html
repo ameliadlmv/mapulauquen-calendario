@@ -117,7 +117,7 @@ td.dc.tod{background:rgba(55,138,221,0.07)}
     </div>
   </div>
   <div class="stats-grid">
-    <div class="stat"><div class="stat-label">Noches ocupadas</div><div class="stat-val" id="s1">—</div><div class="stat-sub" id="s1b">cabañas 1–10</div></div>
+    <div class="stat"><div class="stat-label">Noches ocupadas</div><div class="stat-val" id="s1">—</div><div class="stat-sub" id="s1b">cabañas 1–11</div></div>
     <div class="stat"><div class="stat-label">Ocupación cabañas</div><div class="stat-val" id="s2">—</div><div class="stat-sub" id="s2b">período visible</div></div>
     <div class="stat"><div class="stat-label">Canal principal</div><div class="stat-val" id="s3" style="font-size:16px">—</div><div class="stat-sub" id="s3b"></div></div>
     <div class="stat"><div class="stat-label">Reservas activas</div><div class="stat-val" id="s4">—</div><div class="stat-sub" id="s4b">período visible</div></div>
@@ -164,7 +164,7 @@ const CABS=[
   {id:'MP01',n:'Araucaria'},{id:'MP02',n:'Alerce'},{id:'MP03',n:'Ulmo'},
   {id:'MP04',n:'Castaño'},{id:'MP05',n:'Boldo'},{id:'MP06',n:'Laurel'},
   {id:'MP07',n:'Raulí'},{id:'MP08',n:'Coihue'},{id:'MP09',n:'Ciprés'},
-  {id:'MP10',n:'Pino Oregón'},
+  {id:'MP10',n:'Pino Oregón'},{id:'MP11',n:'Arrayán'},
   {id:'MPS1',n:'Salón de Eventos'},
 ];
 // El salón se muestra en el calendario, pero no cuenta como alojamiento.
@@ -247,7 +247,7 @@ function updateStats(){
   }else{
     months=[{Y:curY,M:curM}];
     document.getElementById('mlabel').textContent=MNAMES[curM]+' '+curY;
-    document.getElementById('s1b').textContent='cabañas 1–10';
+    document.getElementById('s1b').textContent='cabañas 1–11';
     document.getElementById('s2b').textContent=MNAMES[curM].toLowerCase();
     document.getElementById('s4b').textContent=MNAMES[curM].toLowerCase();
   }
