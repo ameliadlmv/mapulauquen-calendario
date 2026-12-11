@@ -191,7 +191,7 @@ function gc(c){if(!c)return COL.otro;const l=c.toLowerCase();if(l.includes('book
 function pd(s){if(!s||!s.trim())return null;const p=s.trim().split('/');if(p.length!==3)return null;const d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]));return isNaN(d.getTime())?null:d;}
 function splitLine(line){const res=[];let cur='',inQ=false;for(let i=0;i<line.length;i++){if(line[i]==='"'){inQ=!inQ;}else if(line[i]===','&&!inQ){res.push(cur.trim());cur='';}else cur+=line[i];}res.push(cur.trim());return res;}
 function parseCSV(text){const lines=text.split('\n').filter(l=>l.trim());if(lines.length<2)return[];const hdrs=splitLine(lines[0]);return lines.slice(1).reduce((acc,line)=>{const vals=splitLine(line);if(!vals[0])return acc;const o={};hdrs.forEach((h,j)=>o[h]=vals[j]||'');acc.push(o);return acc;},[]);}
-function toRes(rows){return rows.reduce((acc,r)=>{const canal=r['Canal']||'',id=r['ID Cabaña']||r['ID_Cabaña']||'';const llegada=r['Fecha de Llegada']||'',salida=r['Fecha de Salida']||'';if(!canal||!id||!llegada||!salida)return acc;const ll=pd(llegada),sa=pd(salida);if(!ll||!sa)return acc;acc.push({canal,id,llegada,salida,ll,sa,cliente:r['Nombre Cliente']||'',estado:r['Estado de Reserva Interna']||'',noches:parseInt(r['Q de Noches']||'0')||0,adultos:parseInt(r['Q de Adultos']||'0')||0,horaLl:r['Hora de Llegada']||'',horaSa:r['Hora de Salida']||'',tipoVenta:r['Tipo de Venta']||''});return acc;},[]);}
+function toRes(rows){return rows.reduce((acc,r)=>{const canal=r['Canal']||'',id=r['ID Cabaña']||r['ID_Cabaña']||'';const llegada=r['Fecha de Llegada']||'',salida=r['Fecha de Salida']||'';if(!canal||!id||!llegada||!salida)return acc;const estados=[r['Estado de Reserva en Plataforma'],r['Estado de Reserva Interna']];if(estados.some(e=>/^cancelad[ao]/i.test((e||'').trim())))return acc;const ll=pd(llegada),sa=pd(salida);if(!ll||!sa)return acc;acc.push({canal,id,llegada,salida,ll,sa,cliente:r['Nombre Cliente']||'',estado:r['Estado de Reserva Interna']||'',noches:parseInt(r['Q de Noches']||'0')||0,adultos:parseInt(r['Q de Adultos']||'0')||0,personas:parseInt(r['Q de Total']||'0')||((parseInt(r['Q de Adultos']||'0')||0)+(parseInt(r['Q de Niños (< 12 Años)']||'0')||0)),horaLl:r['Hora de Llegada']||'',horaSa:r['Hora de Salida']||'',tipoVenta:r['Tipo de Venta']||''});return acc;},[]);}
 function setSt(msg,type){document.getElementById('stxt').textContent=msg;document.getElementById('schip').className='status-chip'+(type?' '+type:'');}
 
 function buildOcc(Y,M){
@@ -277,7 +277,7 @@ function renderMonthly(){
         const isArr=r.ll.getFullYear()===curY&&r.ll.getMonth()===curM&&r.ll.getDate()===d;
         const arrStyle=isArr?`background:${col.bg};box-shadow:inset 2px 0 0 rgba(0,0,0,0.4)`:`background:${col.bg}`;
         const ttCls=rowIdx===0?' below':'';
-        html+=`<td class="dc${wk?' wk':''}${isT?' tod':''}" style="${arrStyle}"><div class="tw"><span class="pill" style="color:${col.tx}">${lbl}</span><div class="tt${ttCls}"><b>${r.cliente||'—'}</b>${r.canal} · ${r.llegada} → ${r.salida}<br>${r.noches}n · ${r.adultos} pax<span class="tt-tag" style="background:${etag};color:#333">${r.estado}</span></div></div></td>`;
+        html+=`<td class="dc${wk?' wk':''}${isT?' tod':''}" style="${arrStyle}"><div class="tw"><span class="pill" style="color:${col.tx}">${lbl}</span><div class="tt${ttCls}"><b>${r.cliente||'—'}</b>${r.canal} · ${r.llegada} → ${r.salida}<br>${r.noches}n · ${r.personas??r.adultos} pax<span class="tt-tag" style="background:${etag};color:#333">${r.estado}</span></div></div></td>`;
       }else{
         html+=`<td class="dc${wk?' wk':''}${isT?' tod':''}"></td>`;
       }
@@ -316,7 +316,7 @@ function renderAnnual(){
           const isArr=r.ll.getFullYear()===curY&&r.ll.getMonth()===M&&r.ll.getDate()===d;
           const arrStyle=isArr?`background:${col.bg};box-shadow:inset 2px 0 0 rgba(0,0,0,0.4)`:`background:${col.bg}`;
           const ttCls=rowIdx===0?' below':'';
-          html+=`<td class="ann-dc occ${wk?' wk':''}${isT?' tod':''}" style="${arrStyle}"><div class="tw"><span class="ann-dot"></span><div class="tt${ttCls}"><b>${r.cliente||'—'}</b>${r.canal} · ${r.llegada} → ${r.salida}<br>${r.noches}n · ${r.adultos} pax<span class="tt-tag" style="background:${etag};color:#333">${r.estado}</span></div></div></td>`;
+          html+=`<td class="ann-dc occ${wk?' wk':''}${isT?' tod':''}" style="${arrStyle}"><div class="tw"><span class="ann-dot"></span><div class="tt${ttCls}"><b>${r.cliente||'—'}</b>${r.canal} · ${r.llegada} → ${r.salida}<br>${r.noches}n · ${r.personas??r.adultos} pax<span class="tt-tag" style="background:${etag};color:#333">${r.estado}</span></div></div></td>`;
         }else{
           html+=`<td class="ann-dc${wk?' wk':''}${isT?' tod':''}"></td>`;
         }
@@ -349,7 +349,7 @@ function renderServices(){
       const sm=svcMeta(r.id),col=SVC_COL[r.id]||{bg:'var(--ot-bg)',tx:'var(--ot-tx)'};
       const etag=ESTADO_COL[r.estado]||'#e8e6df';
       const horario=(r.horaLl||'—')+(r.horaSa?(' → '+r.horaSa):'');
-      html+=`<div class="svc-row"><div class="svc-time">${horario}</div><div class="svc-badge" style="background:${col.bg};color:${col.tx}">${sm.n}</div><div class="svc-info"><div class="svc-client">${r.cliente||'—'}</div><div class="svc-meta">${r.canal}${r.adultos?' · '+r.adultos+' pax':''}</div></div><div class="svc-badge" style="background:${etag};color:#333">${r.estado||'—'}</div></div>`;
+      html+=`<div class="svc-row"><div class="svc-time">${horario}</div><div class="svc-badge" style="background:${col.bg};color:${col.tx}">${sm.n}</div><div class="svc-info"><div class="svc-client">${r.cliente||'—'}</div><div class="svc-meta">${r.canal}${(r.personas??r.adultos)?' · '+(r.personas??r.adultos)+' pax':''}</div></div><div class="svc-badge" style="background:${etag};color:#333">${r.estado||'—'}</div></div>`;
     });
     html+='</div>';
   });
